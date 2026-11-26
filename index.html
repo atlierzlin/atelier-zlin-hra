@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ateliér Zlín</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
 /* VOICE: hravá, drzá, filmová – noční směna fotografa v Ateliéru Zlín
    IDEA: hledáček fotoaparátu uprostřed skutečného sálu ateliéru podle půdorysu (sloupy, prosklené stěny, whitescreen)
    PICTURE: celá obrazovka je 3D sál, pohled přes rameno fotografa, minimapa jako výřez z půdorysu
-   COLOUR and TYPE: bílá omítka a beton, ateliérová modrá #2414f0 a rtěnková červená; Archivo jako na webu ateliéru
+   COLOUR and TYPE: bílá omítka a beton, ateliérová modrá #2414f0 a rtěnková červená; 8bit: Press Start 2P + VT323, vše hranaté
    LAYOUT: hra přes celou plochu, HUD v rozích, minimapa vlevo dole, úvod a konec jako plakátové karty */
 :root{color-scheme:dark;--blue:#2414f0;--lip:#d1123f;--ink:#f6f1ea}
 *{box-sizing:border-box;min-width:0}
@@ -80,10 +80,42 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .board li.me{background:#d1123f55}
 .board .note{font-size:12px;opacity:.75;text-align:center;margin-top:6px}
 @media (pointer:coarse){#joy,#shot,#batbtn{display:block}#map{left:50%;transform:translateX(-50%);top:12px;bottom:auto;width:150px;height:100px}#hint{display:none}#tl{top:120px}#tr{top:120px}}
-@media (prefers-reduced-motion:reduce){.pop{animation-duration:.6s}}
+
+/* ---------- 8bit vzhled ---------- */
+html,body{font-family:"VT323",monospace;font-size:20px}
+.box h1{font:400 clamp(24px,6vw,52px)/1.25 "Press Start 2P",monospace;letter-spacing:0;color:#2414f0;background:#fff;display:inline-block;padding:.35em .5em .25em;box-shadow:6px 6px 0 #2414f0;text-shadow:none}
+.box h1 em{font-size:.42em;margin-top:14px;color:#d1123f;text-shadow:none}
+.box{background:#0d0b2bea;border:4px solid #2414f0;box-shadow:8px 8px 0 #000a;padding:clamp(18px,4vw,34px)}
+.card{background:linear-gradient(180deg,#15161a55,#1a127088)}
+.big{font:400 clamp(16px,2.6vw,26px)/1.3 "Press Start 2P",monospace;text-shadow:3px 3px 0 #000}
+.lab{font:400 19px/1.1 "VT323",monospace;opacity:1;text-shadow:2px 2px 0 #000}
+.score{font:400 clamp(26px,6vw,40px)/1.3 "Press Start 2P",monospace;text-shadow:4px 4px 0 #2414f0}
+button.go{font:400 15px "Press Start 2P",monospace;border-radius:0;padding:16px 26px;box-shadow:0 6px 0 #7a0a26,inset -4px -4px 0 #0004}
+.nick input{font:400 32px "VT323",monospace;border-radius:0;border-width:4px}
+.ctl{font:400 21px "VT323",monospace}
+.ctl kbd,.keys kbd{font:400 9px "Press Start 2P",monospace;border-radius:0;padding:6px 7px;vertical-align:2px}
+.how{font:400 20px/1.15 "VT323",monospace!important;opacity:.85}
+.board h2{font:400 11px "Press Start 2P",monospace;color:#ffd36b;margin-bottom:10px}
+.board li{border-radius:0;font:400 21px/1 "VT323",monospace;border:2px solid #ffffff22}
+.board li em{font-weight:400}
+.board .note{font:400 17px "VT323",monospace}
+.pop{font:400 15px "Press Start 2P",monospace;text-shadow:3px 3px 0 #000}
+#batmsg{font:400 11px "Press Start 2P",monospace;text-shadow:2px 2px 0 #000}
+#mus{font:400 18px "VT323",monospace;border-radius:0;border:2px solid #ffffff66}
+#shot,#batbtn,#joy,#joy b,#bat i,#map,#vf b,#charge,#charge span{border-radius:0}
+#shot{font:400 11px "Press Start 2P",monospace}#batbtn{font:400 7px "Press Start 2P",monospace}
+#vf i{border-width:4px}
+#intro{position:fixed;inset:0;z-index:11;display:grid;place-items:end center;padding:0 20px 11vh;cursor:pointer;background:linear-gradient(180deg,#0000 50%,#000c)}
+#intro[hidden]{display:none}
+#intro div{text-align:center}
+#intro h1{font:400 clamp(22px,6vw,52px)/1.25 "Press Start 2P",monospace;margin:0;color:#2414f0;background:#fff;display:inline-block;padding:.35em .5em .25em;box-shadow:6px 6px 0 #2414f0}
+#intro p{font:400 22px "VT323",monospace;margin:14px 0 0;color:#ffd36b;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+body.demo .hud,body.demo #vf,body.demo #map,body.demo #joy,body.demo #shot,body.demo #batbtn,body.demo #batmsg,body.demo #rads{display:none!important}
+@media (prefers-reduced-motion:reduce){.pop{animation-duration:.6s}#intro p{animation:none}}
 </style>
 </head>
-<body>
+<body class="demo">
 <canvas id="c"></canvas>
 <div id="marks"></div>
 <div class="hud" id="tl"><button id="mus" type="button"></button><div class="lab">Skóre</div><div class="big" id="sc">0</div><div class="lab" id="info">Fotky 0 · Kolo 1</div></div>
@@ -95,10 +127,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="flash"></div><div id="pink"></div>
 <div id="joy"><b id="knob"></b></div><button id="shot" aria-label="Fotit">CVAK</button><button id="batbtn" aria-label="Vyměnit baterky">BATERKY</button>
 
-<div class="card" id="start"><div class="box">
+<div id="intro"><div><h1>Ateliér Zlín</h1><p>▶ ukázka · klikni nebo zmáčkni klávesu</p></div></div>
+
+<div class="card" id="start" hidden><div class="box">
 <h1>Ateliér Zlín</h1>
 <form class="nick" id="nickf"><input id="nick" maxlength="16" placeholder="Tvoje přezdívka" autocomplete="nickname" aria-label="Přezdívka"><button class="go" id="play">Hrát</button></form>
-<div class="ctl"><span><kbd>W A S D</kbd> chůze</span><span><kbd>← →</kbd> otáčení</span><span><kbd>Mezerník</kbd> cvak</span><span><kbd>R</kbd> baterky</span></div>
+<div class="ctl"><span><kbd>W A S D</kbd> chůze</span><span><kbd>ŠIPKY</kbd> otáčení</span><span><kbd>Mezerník</kbd> cvak</span><span><kbd>R</kbd> baterky</span></div>
 <p class="how">Modelky jdou na tebe ze všech stran. Vyfoť je s bleskem dřív, než tě zulíbají – po 5 pusinkách konec. Blesk má 5 záblesků, pak vyměň baterky. Každé kolo se ztlumí světla až do tmy. Temná komora (přes kuchyňku z úzké chodbičky) ti jednou za 40 s vrátí život – modelky tam nesmí, ale ani se tam nefotí.</p>
 <div class="board"><h2>Nejlepší fotografové</h2><ol class="top"></ol><div class="note"></div></div>
 </div></div>
@@ -148,7 +182,10 @@ const cam=new THREE.PerspectiveCamera(66,1,.05,80);
 function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?82:66;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 
-function ctex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;return t}
+const TEX=[];
+function ctex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;
+ t.redraw=()=>{g.clearRect(0,0,w,h);draw(g,w,h);t.needsUpdate=true};TEX.push(t);return t}
+try{document.fonts.load('800 20px Archivo').then(()=>TEX.forEach(t=>t.redraw()),()=>{})}catch(e){}
 const std=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.75},o));
 const occ=[];// meshes that block camera and flash
 const add=(geo,mat,x=0,y=0,z=0,p=S,o)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);if(o)occ.push(m);return m};
@@ -219,7 +256,8 @@ for(const d of[DOOR1,DOOR2])box(d,HH-2.2,plaster,2.2);
  const sp=add(new THREE.PlaneGeometry(1.6,.3),new THREE.MeshBasicMaterial({map:sg}),(DOOR1[0]+DOOR1[2])/2,2.45,DOOR1[1]-.012);sp.rotation.y=Math.PI;sp.castShadow=false}
 const BG=new THREE.Color(0x1d2540),BLACK=new THREE.Color(0x020203),WHITE=new THREE.Color(0xfff8ee),SBW=new THREE.Color(0xfff6e8);
 let dark=0,darkT=0;
-function applyDark(k){const L=1-k;hemi.intensity=.55*L;amb.intensity=.25*L;sun.intensity=.55*L;pls.forEach(p=>p.intensity=.35*L);
+let roomK=1;
+function applyDark(k){const L=1-k;hemi.intensity=.55*L*roomK;amb.intensity=.25*L*roomK;sun.intensity=.55*L;pls.forEach(p=>p.intensity=.35*L);
  lamp.color.copy(WHITE).multiplyScalar(Math.max(.03,L));glow.color.copy(SBW).multiplyScalar(Math.max(.03,L));glass.emissiveIntensity=.6*L;S.background.copy(BG).lerp(BLACK,k)}
 
 /* ---------- fotograf ---------- */
@@ -335,7 +373,7 @@ const music=(()=>{
 function musBtn(){const b=$('mus');b.textContent=music.on?'♪ Hudba: zap (M)':'♪ Hudba: vyp (M)';b.setAttribute('aria-pressed',music.on)}
 
 /* ---------- stav a HUD ---------- */
-let pSafe=false,healCd=0,state='menu',score=0,shots=0,kisses=0,level=1,combo=0,cool=0,spawnT=0,shake=0,best=0,yaw=0,pitch=0,locked=false,walkT=0,bat=5,swapT=0,nick='',stepT=0;
+let pSafe=false,healCd=0,aimedNow=false,state='demo',score=0,shots=0,kisses=0,level=1,combo=0,cool=0,spawnT=0,shake=0,best=0,yaw=0,pitch=0,locked=false,walkT=0,bat=5,swapT=0,nick='',stepT=0;
 const BAT=5,SWAP=2.5;
 const keys={},joy={x:0,y:0};
 try{nick=localStorage.getItem('atelierZlinNick')||''}catch(e){}
@@ -375,9 +413,9 @@ function saveScore(){const e={n:nick,s:score,l:level,t:Date.now()},k=keyOf(nick)
  board();
  fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:nick,s:score,l:level})}).then(r=>r.ok?r.json():null).then(list=>{if(Array.isArray(list)){shared={srv:Object.fromEntries(list.map((e,i)=>[i,e]))};db=true;board()}}).catch(()=>{})}
 
-function reset(){models.slice().forEach(killModel);score=shots=kisses=combo=0;level=1;cool=0;bat=BAT;swapT=0;healCd=0;pSafe=false;spawnT=1.2;P.position.set(11.6*K,0,7.6*K);yaw=0;pitch=0;dark=darkT=0;applyDark(0);$('marks').innerHTML='';hud()}
+function reset(){models.slice().forEach(killModel);score=shots=kisses=combo=0;level=1;cool=0;bat=BAT;swapT=0;healCd=0;pSafe=false;spawnT=1.2;P.position.set(11.6*K,0,7.6*K);yaw=0;pitch=0;dark=darkT=0;roomK=1;applyDark(0);$('marks').innerHTML='';hud()}
 function start(){const n=clean($('nick').value);if(n){setTimeout(()=>music.start(),0)}if(!n){$('nick').classList.add('bad');$('nick').focus();return}$('nick').classList.remove('bad');nick=n;try{localStorage.setItem('atelierZlinNick',nick)}catch(e){}
- if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}AC&&AC.resume&&AC.resume();reset();state='play';$('start').hidden=true;$('over').hidden=true;tryLock()}
+ if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}AC&&AC.resume&&AC.resume();reset();state='play';document.body.classList.remove('demo');$('intro').hidden=true;$('start').hidden=true;$('over').hidden=true;tryLock()}
 $('mus').addEventListener('click',e=>{e.stopPropagation();music.toggle();e.currentTarget.blur()});musBtn();
 $('nickf').addEventListener('submit',e=>{e.preventDefault();start()});$('again').onclick=start;
 function gameOver(){state='over';sfx.die();music.stop();
@@ -387,9 +425,9 @@ function gameOver(){state='over';sfx.die();music.stop();
 /* ---------- focení a baterky ---------- */
 const ray=new THREE.Raycaster();
 function visible(m){const p=m.g.position;tmp.set(p.x,1.35,p.z);const o=cam.position,dir=tmp.clone().sub(o),d=dir.length();ray.set(o,dir.normalize());ray.far=d;return ray.intersectObjects(occ,false).length===0}
-function swapBat(){if(state!=='play'||swapT>0||bat>=BAT)return;swapT=SWAP;sfx.swap();hud()}
+function swapBat(){if((state!=='play'&&state!=='demo')||swapT>0||bat>=BAT)return;swapT=SWAP;sfx.swap();hud()}
 function shoot(){
- if(state!=='play'||cool>0||swapT>0)return;
+ if((state!=='play'&&state!=='demo')||cool>0||swapT>0)return;
  if(pSafe){pop('Tady se nefotí – běž do sálu',innerWidth/2,innerHeight/2-60);cool=.4;return}
  if(bat<=0){sfx.dry();cool=.3;hud();return}
  bat--;cool=COOL;sfx.shot();
@@ -401,7 +439,7 @@ function shoot(){
   if(Math.abs(cx-(top.x+bot.x)/2)<w/2&&cy>top.y-20&&cy<bot.y+10){const d=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(!visible(m))continue;if(d>RANGE){far=true;continue}if(d<hd){hd=d;hit=m}}}
  if(hit){combo++;shots++;const det=hd<2.5;const pts=Math.round((100+(det?150:0)+Math.max(0,RANGE-hd)*12)*mult()*(1+dark*.5));score+=pts;
   const s=scr(hit.g.position.x,2,hit.g.position.z);pop((det?'Detail! +':'Úsměv! +')+pts,s.x,s.y,det?'m':'');smile(hit);
-  if(shots%8===0){level++;darkT=darkFor(level);pop(darkT>=1?`Kolo ${level} – zhasnuto!`:`Kolo ${level} – ztlumujeme světla`,innerWidth/2,innerHeight*.3,'m')}}
+  if(shots%8===0&&state==='play'){level++;darkT=darkFor(level);pop(darkT>=1?`Kolo ${level} – zhasnuto!`:`Kolo ${level} – ztlumujeme světla`,innerWidth/2,innerHeight*.3,'m')}}
  else{combo=0;if(far){sfx.far();pop('Moc daleko – blesk nedosvítí',cx,cy-60)}}
  if(bat===0)pop('Baterky došly!',cx,cy+90,'m');
  hud()}
@@ -440,9 +478,30 @@ function drawMap(){const w=mc.clientWidth,h=mc.clientHeight,dpr=Math.min(deviceP
 /* ---------- smyčka ---------- */
 const clock=new THREE.Clock(),camT=new THREE.Vector3(),camL=new THREE.Vector3();
 const heelQ=[];
+/* ---------- autopilot pro ukázku: chodí, fotí, zajde do temné komory ---------- */
+const WANDER=[[5,4],[9,6.5],[14.5,7.6],[18.5,8.5],[20,5.5],[16,4.2],[6,11.5],[19.5,12.5],[10,8.8]].map(sc);
+const ROOM=[[16.8,9.2],[16.3,10.15],[14.05,10.15],[14.05,11.4],[14.05,12.86],[14.05,13.9]].map(sc);
+const ap={mode:'roam',t:0,wp:WANDER[2],path:null,pi:0,wait:0,chk:0,last:new THREE.Vector3()};
+function pilot(dt){
+ const p=P.position;ap.t+=dt;let f=0,ty=null;
+ const goTo=(x,z,tol)=>{const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);ty=Math.atan2(-dx,-dz);f=d>tol?1:0;return d<=tol};
+ if(ap.mode!=='roam'){
+  if(ap.wait>0){ap.wait-=dt;ty=yaw+.9}
+  else{const w=ap.path[ap.pi];if(goTo(w[0],w[1],.35)){ap.pi++;if(ap.pi>=ap.path.length){if(ap.mode==='room'){ap.mode='back';ap.path=ROOM.slice().reverse();ap.pi=0;ap.wait=2.4}else{ap.mode='roam';ap.t=0}}}}}
+ else{
+  let near=null,nd=1e9;for(const m of models){if(m.st!=='walk')continue;const d=p.distanceTo(m.g.position);if(d<nd){nd=d;near=m}}
+  if(near&&nd<RANGE*.9){const q=near.g.position,dx=q.x-p.x,dz=q.z-p.z;ty=Math.atan2(-dx,-dz)+Math.atan2(.6,nd);f=nd<2.2?-.6:0;
+   if(bat<=0)swapBat();else if(aimedNow&&Math.abs(ang(yaw,ty,1)-yaw)<.1)shoot()}
+  else if(goTo(ap.wp[0],ap.wp[1],1))ap.wp=pick(WANDER);
+  if(ap.t>15&&nd>3.5){ap.mode='room';ap.path=ROOM;ap.pi=0}}
+ ap.chk+=dt;if(ap.chk>1.5){if(f>0&&p.distanceTo(ap.last)<.3){if(ap.mode==='roam')ap.wp=pick(WANDER);else{ap.mode='roam';ap.t=0}}ap.last.copy(p);ap.chk=0}
+ if(ty!==null)yaw=ang(yaw,ty,Math.min(1,dt*5));
+ return f}
 function update(dt){heelQ.length=0;
- const kt=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+(keys.KeyE?1:0)-(keys.KeyQ?1:0);yaw-=kt*2.8*dt;
- let fwd=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,str=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x;
+ let fwd,str;
+ if(state==='demo'){fwd=pilot(dt);str=0}
+ else{const kt=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+(keys.KeyE?1:0)-(keys.KeyQ?1:0);yaw-=kt*2.8*dt;
+  fwd=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y;str=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x}
  const l=Math.hypot(fwd,str);if(l>1){fwd/=l;str/=l}
  const spd=(keys.ShiftLeft||keys.ShiftRight?4.2:2.6),fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
  P.position.x+=(fx*fwd+rx*str)*spd*dt;P.position.z+=(fz*fwd+rz*str)*spd*dt;collide(P.position,.32);P.rotation.y=yaw;
@@ -471,7 +530,7 @@ function update(dt){heelQ.length=0;
    if(d<.8&&!pSafe){m.st='kissing';m.timer=.45}}
   else if(m.st==='kissing'){m.timer-=dt;g.rotation.y=ang(g.rotation.y,Math.atan2(dx,dz),.3);m.body.rotation.x=.35*(1-m.timer/.45);
    if(m.timer<=0){m.body.rotation.x=0;kisses++;combo=0;sfx.kiss();music.kiss();kissMark();shake=.4;$('pink').style.transition='none';$('pink').style.opacity=1;requestAnimationFrame(()=>{$('pink').style.transition='opacity .8s';$('pink').style.opacity=0});
-    pop('Mwah!',innerWidth/2,innerHeight*.42,'k');hud();smile(m);m.timer=.4;if(kisses>=MAXK)gameOver()}}
+    pop('Mwah!',innerWidth/2,innerHeight*.42,'k');hud();smile(m);m.timer=.4;if(kisses>=MAXK){if(state==='demo'){kisses=0;$('marks').innerHTML=''}else gameOver()}}}
   else if(m.st==='smile'){m.timer-=dt;m.body.position.y=Math.abs(Math.sin(m.t*12))*.1;m.legs.forEach(l=>l.rotation.x*=.8);m.arms[0].rotation.x=-2.6;m.arms[0].rotation.z=-.4;g.rotation.y=ang(g.rotation.y,Math.atan2(dx,dz),.2);
    if(m.timer<=0){m.st='leave';const far=SPAWNS.slice().sort((a,b)=>Math.hypot(b[0]-pp.x,b[1]-pp.z)-Math.hypot(a[0]-pp.x,a[1]-pp.z));m.goal=pick(far.slice(0,5));m.timer=0}}
   else if(m.st==='leave'){m.timer+=dt;let gx=m.goal[0]-p.x,gz=m.goal[1]-p.z;const gl=Math.hypot(gx,gz)||1;p.x+=gx/gl*2*dt;p.z+=gz/gl*2*dt;collide(p,.28,true);
@@ -497,16 +556,18 @@ function radar(){let i=0;const w=innerWidth,h=innerHeight;
   const L=Math.max(Math.abs(ex),Math.abs(ey))||1;el.style.left=(w/2+ex/L*rx)+'px';el.style.top=(h/2+ey/L*ry)+'px';el.style.opacity=Math.min(1,1.3-d/7)}
  for(;i<rads.length;i++)rads[i].style.display='none'}
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);
- if(state==='play')update(dt);
- if(state==='menu'){yaw+=dt*.12}
+ if(state==='play'||state==='demo')update(dt);
  shake=Math.max(0,shake-dt);fl.intensity*=Math.pow(.0005+dark*.04,dt);fHead.material.emissiveIntensity*=Math.pow(.001,dt);
  placeCam();cam.updateMatrixWorld();
  let aimed=false;const cx=innerWidth/2,cy=innerHeight/2;
  if(dark<.6||fl.intensity>.4)for(const m of models){if(m.st!=='walk')continue;const p=m.g.position;const t=scr(p.x,1.85,p.z),b=scr(p.x,0,p.z);if(t.front&&Math.abs(cx-(t.x+b.x)/2)<((b.y-t.y)*.45+28)/2&&cy>t.y-20&&cy<b.y+10){aimed=true;break}}
- $('vf').classList.toggle('on',aimed);
+ $('vf').classList.toggle('on',aimed);aimedNow=aimed;
  if(state==='play')radar();else rads.forEach(r=>r.style.display='none');
  drawMap();R.render(S,cam)}
 hud();P.position.set(11.6*K,0,7.6*K);frame();
+let menuShown=false;
+function showMenu(){if(menuShown||state!=='demo')return;menuShown=true;$('intro').hidden=true;$('start').hidden=false;setTimeout(()=>{try{$('nick').focus({preventScroll:true})}catch(e){}},50)}
+setTimeout(showMenu,4500);$('intro').addEventListener('click',showMenu);addEventListener('keydown',()=>showMenu(),{once:true});
 }
 </script>
 </body>
