@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ateliér Zlín</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
 /* VOICE: hravá, drzá, filmová – noční směna fotografa v Ateliéru Zlín
    IDEA: hledáček fotoaparátu uprostřed skutečného sálu ateliéru podle půdorysu (sloupy, prosklené stěny, whitescreen)
@@ -112,6 +112,33 @@ button.go{font:400 15px "Press Start 2P",monospace;border-radius:0;padding:16px 
 #intro p{font:400 22px "VT323",monospace;margin:14px 0 0;color:#ffd36b;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 body.demo .hud,body.demo #vf,body.demo #map,body.demo #joy,body.demo #shot,body.demo #batbtn,body.demo #batmsg,body.demo #rads{display:none!important}
+
+/* ---------- menu, které se vejde bez posouvání; čitelnější texty ---------- */
+:root{--pf:"Pixelify Sans","VT323",monospace}
+.card{overflow:hidden;padding:12px}
+.box{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:clamp(12px,2.6vh,26px) clamp(14px,3vw,30px)}
+.box h1{font-size:clamp(16px,min(4.4vw,6.2vh),40px);padding:.32em .45em .22em;box-shadow:5px 5px 0 #2414f0}
+.box h1 em{font-size:.5em;margin-top:.5em}
+.sbox{max-width:880px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(14px,3vw,30px);align-items:center;text-align:center}
+.sbox .board{margin:0;max-width:none}
+.nick{margin:clamp(10px,2.2vh,20px) auto clamp(8px,1.6vh,14px)}
+.nick input{font:500 clamp(18px,3.2vh,24px) var(--pf);min-height:clamp(40px,6.5vh,52px)!important;padding:6px 12px;flex-basis:180px}
+button.go{font-size:clamp(10px,1.7vh,13px);padding:clamp(10px,1.8vh,14px) 18px;min-height:clamp(40px,6.5vh,52px)}
+.ctl{font:500 clamp(14px,2.2vh,17px) var(--pf);gap:6px 12px}
+.ctl kbd{font-size:8px;padding:5px 6px}
+.how{font:400 clamp(13px,2.05vh,16px)/1.3 var(--pf)!important;opacity:.85;margin:clamp(8px,1.6vh,14px) auto 0!important;max-width:46ch!important}
+.board h2{font-size:clamp(8px,1.4vh,10px);margin-bottom:clamp(6px,1.2vh,10px)}
+.board li{font:500 clamp(14px,2.2vh,17px)/1.15 var(--pf);padding:clamp(4px,.9vh,7px) 10px;margin-bottom:4px}
+.board .note{font:400 clamp(12px,1.8vh,14px) var(--pf)}
+.lab{font:500 16px/1.2 var(--pf)}
+#mus{font:500 14px var(--pf)}
+#over .box{max-width:520px}
+#over .board{margin:clamp(8px,1.6vh,16px) auto}
+#fsub{font:500 clamp(14px,2.2vh,17px) var(--pf);margin:8px auto}
+.score{font-size:clamp(20px,4.5vh,36px)}
+#intro p{font:500 18px var(--pf)}
+@media (max-width:760px){.sbox{grid-template-columns:1fr;gap:10px;max-width:440px}.how{display:none}}
+@media (max-height:460px){.how{display:none}.board li:nth-child(n+4){display:none}}
 @media (prefers-reduced-motion:reduce){.pop{animation-duration:.6s}#intro p{animation:none}}
 </style>
 </head>
@@ -129,12 +156,13 @@ body.demo .hud,body.demo #vf,body.demo #map,body.demo #joy,body.demo #shot,body.
 
 <div id="intro"><div><h1>Ateliér Zlín</h1><p>▶ ukázka · klikni nebo zmáčkni klávesu</p></div></div>
 
-<div class="card" id="start" hidden><div class="box">
+<div class="card" id="start" hidden><div class="box sbox"><div class="col">
 <h1>Ateliér Zlín</h1>
 <form class="nick" id="nickf"><input id="nick" maxlength="16" placeholder="Tvoje přezdívka" autocomplete="nickname" aria-label="Přezdívka"><button class="go" id="play">Hrát</button></form>
 <div class="ctl"><span><kbd>W A S D</kbd> chůze</span><span><kbd>ŠIPKY</kbd> otáčení</span><span><kbd>Mezerník</kbd> cvak</span><span><kbd>R</kbd> baterky</span></div>
 <p class="how">Modelky jdou na tebe ze všech stran. Vyfoť je s bleskem dřív, než tě zulíbají – po 5 pusinkách konec. Blesk má 5 záblesků, pak vyměň baterky. Každé kolo se ztlumí světla až do tmy. Temná komora (přes kuchyňku z úzké chodbičky) ti jednou za 40 s vrátí život – modelky tam nesmí, ale ani se tam nefotí.</p>
-<div class="board"><h2>Nejlepší fotografové</h2><ol class="top"></ol><div class="note"></div></div>
+</div>
+<div class="col"><div class="board"><h2>Nejlepší fotografové</h2><ol class="top"></ol><div class="note"></div></div></div>
 </div></div>
 
 <div class="card" id="over" hidden><div class="box">
