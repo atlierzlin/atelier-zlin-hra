@@ -17,7 +17,8 @@
 html,body{margin:0;height:100%;background:#15161a;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:none}
 .hud{position:fixed;pointer-events:none;z-index:5;text-shadow:0 2px 6px #000a}
-#tl{top:14px;left:16px}#tr{top:14px;right:16px;text-align:right}
+#tl{top:14px;left:16px}
+#mus{pointer-events:auto;display:block;margin-bottom:8px;font:600 12px Archivo,sans-serif;color:#fff;background:#0007;border:1px solid #ffffff40;border-radius:99px;padding:6px 10px;min-height:30px;cursor:pointer}#tr{top:14px;right:16px;text-align:right}
 .big{font-size:clamp(30px,5vw,44px);font-weight:900;line-height:1}
 .lab{font-weight:600;font-size:13px;opacity:.9}
 #lips{display:flex;gap:4px;justify-content:flex-end;margin-top:4px}
@@ -85,7 +86,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <body>
 <canvas id="c"></canvas>
 <div id="marks"></div>
-<div class="hud" id="tl"><div class="lab">Skóre</div><div class="big" id="sc">0</div><div class="lab" id="info">Fotky 0 · Kolo 1</div></div>
+<div class="hud" id="tl"><button id="mus" type="button"></button><div class="lab">Skóre</div><div class="big" id="sc">0</div><div class="lab" id="info">Fotky 0 · Kolo 1</div></div>
 <div class="hud" id="tr"><div class="lab" id="kl">Polibky 0 / 5</div><div id="lips"></div><div class="lab" id="cb" style="margin-top:6px"></div><div id="bat" aria-label="Baterky v blesku"></div><div class="lab" id="lvl"></div><div class="lab" id="drl" style="color:#ff6a5a"></div></div>
 <div id="batmsg"></div>
 <div id="vf"><i></i><i></i><i></i><i></i><b></b><div id="charge"><span id="chg"></span></div></div>
@@ -286,6 +287,53 @@ function tone(f1,f2,dur,type='sine',vol=.25,delay=0){if(!AC)return;const t=AC.cu
 function noise(dur,vol){if(!AC)return;const b=AC.createBuffer(1,AC.sampleRate*dur,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=vol;s.buffer=b;s.connect(g).connect(AC.destination);s.start()}
 const sfx={shot(){noise(.08,.5);tone(3000,9000,.12,'sine',.05)},smile(){tone(660,990,.15,'triangle',.12,.05);tone(990,1320,.2,'triangle',.1,.15)},kiss(){tone(1200,300,.28,'sine',.35);noise(.05,.3)},die(){tone(500,90,1,'sawtooth',.15)},far(){tone(220,180,.15,'square',.06)},dry(){tone(900,600,.04,'square',.08)},swap(){tone(300,500,.12,'square',.06);tone(500,300,.12,'square',.06,.9);tone(700,1400,.25,'sine',.08,2.2)},heel(v,pan){if(!AC||v<.01)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),p=AC.createStereoPanner?AC.createStereoPanner():null;o.type='triangle';o.frequency.setValueAtTime(1800,t);o.frequency.exponentialRampToValueAtTime(700,t+.04);g.gain.setValueAtTime(v*.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);if(p){p.pan.value=pan;o.connect(g).connect(p).connect(AC.destination)}else o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.07)},step(){tone(140,90,.05,'sine',.04)}};
 
+/* ---------- hudba: „Blesková polka“ – původní 8bit smyčka generovaná v prohlížeči ---------- */
+const music=(()=>{
+ let on=true,run=false,vary=[0,0,0],master,filt,timer,next=0,step=0,bend=0,pulse,nbuf;
+ try{on=localStorage.getItem('atelierZlinMusic')!=='0'}catch(e){}
+ // čtyři díly, každý 4 takty: kořeny akordů, tercie (3 = moll), melodie (16 kroků na takt), styl basy a arpeggia
+ const _=null,SEC=[
+  {r:[0,8,5,7],q:[4,4,4,4],bass:'polka',arp:'up',m:[7,_,4,_,7,_,12,_,11,_,7,_,4,_,_,_, 8,_,3,_,8,_,12,_,15,_,12,_,8,_,_,6, 9,_,5,_,9,_,12,_,14,_,12,_,9,_,5,_, 7,_,11,_,14,_,11,_,7,6,5,_,2,_,_,_]},
+  {r:[5,7,0,8],q:[4,4,4,4],bass:'polka',arp:'down',m:[12,_,12,_,14,_,12,_,9,_,7,_,9,_,_,_, 11,_,_,7,11,_,14,_,12,_,_,_,7,_,_,_, 4,_,7,_,12,_,7,_,4,_,2,_,0,_,_,_, 3,_,_,3,8,_,_,8,12,_,11,_,10,_,8,_]},
+  {r:[9,5,0,7],q:[3,4,4,4],bass:'walk',arp:'zig',m:[9,_,_,12,_,_,16,_,14,_,12,_,9,_,_,_, 5,_,_,9,_,_,12,_,14,_,12,_,9,_,8,_, 7,_,_,_,12,_,_,_,16,_,15,_,14,_,12,_, 11,_,14,_,17,_,14,_,11,_,_,_,_,_,_,_]},
+  {r:[0,0,8,8],q:[4,4,4,4],bass:'pulse',arp:'rand',m:null},
+  {r:[2,7,0,6],q:[3,4,4,4],bass:'walk',arp:'up',m:[14,_,_,_,17,_,_,_,21,_,_,19,_,17,_,_, 14,_,11,_,_,_,7,_,_,_,11,_,14,_,_,_, 12,_,_,_,16,_,19,_,_,_,16,_,12,_,_,_, 13,_,12,_,11,_,_,_,10,_,_,_,6,_,7,_]}];
+ const ORDER=[0,1,0,2,3,1,4,0,2,1,3,4];
+ const hz=n=>440*Math.pow(2,(n-69)/12);
+ function init(){if(master||!AC)return;master=AC.createGain();filt=AC.createBiquadFilter();filt.type='lowpass';filt.frequency.value=18000;master.connect(filt).connect(AC.destination);master.gain.value=on?.3:0;
+  const N=32,re=new Float32Array(N),im=new Float32Array(N);for(let n=1;n<N;n++)im[n]=2/(n*Math.PI)*Math.sin(n*Math.PI*.125);pulse=AC.createPeriodicWave(re,im);
+  nbuf=AC.createBuffer(1,AC.sampleRate*.05,AC.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)}
+ function note(n,t,dur,vol,wave,det=0){const o=AC.createOscillator(),g=AC.createGain();if(wave==='pulse')o.setPeriodicWave(pulse);else o.type=wave;o.frequency.value=hz(n);o.detune.value=det;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.02)}
+ function tick(t,vol){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nbuf;f.type='highpass';f.frequency.value=7000;g.gain.value=vol;s.connect(f).connect(g).connect(master);s.start(t)}
+ function sched(){
+  const bpm=Math.min(200,128+(level-1)*9),sd=60/bpm/4,minor=dark>.45;
+  while(next<AC.currentTime+.15){
+   const t=Math.max(next,AC.currentTime),gb=step>>4,bar=gb&3,i=step&15,pass=Math.floor(gb/4/ORDER.length),S=SEC[ORDER[(gb>>2)%ORDER.length]],root=S.r[bar];
+   const third=minor&&(bar===0||bar===2)?3:S.q[bar],fix=v=>minor&&(v%12===4||v%12===9)?v-1:v,ch=[0,third,7,12];
+   if(i===0&&bar===0)vary=[Math.random()<.3,Math.random()<.25,Math.random()<.5]; // obměny pro tento díl: o oktávu výš, řidší melodie, synkopy
+   if(S.bass==='polka'){if(i===0||i===8)note(36+root,t,sd*1.8,.13,'square');if(i===14&&bar===3)note(36+root+ (pass%2?-1:2),t,sd,.1,'square')}
+   else if(S.bass==='walk'){if(i%4===0)note(36+root+[0,third,7,(bar===3?6:10)][i>>2],t,sd*2.6,.11,'square')}
+   else{if(i%2===0)note(36+root+(i%8===6?12:0),t,sd*.8,.1,'square')}
+   if((i===4||i===12)&&S.bass!=='pulse'){for(const v of[0,third,7])note(60+root+v,t,sd*.7,.02,'square')}
+   if((vary[2]&&i===10)&&S.bass==='polka'){for(const v of[0,third,7])note(60+root+v,t,sd*.5,.016,'square')}
+   if(dark<.75){const k=S.arp==='up'?i&3:S.arp==='down'?3-(i&3):S.arp==='zig'?[0,2,1,3][i&3]:(Math.random()*4|0);note(72+root+ch[k]+(S.m?0:12*(i&4?1:0)),t,sd*.55,(S.m?.013:.02)*(1-dark),'pulse')}
+   const m=S.m?S.m[bar*16+i]:null;
+   if(m!==null&&dark<.98&&!(vary[1]&&i%8===4)){let n=72+fix(m)+(vary[0]&&bar>1?12:0);if(Math.random()<.08)n+=1;note(n,t,sd*1.5,.035*(1-dark*.6),'square',(Math.random()-.5)*dark*60+bend)}
+   if(i%4===2)tick(t,.03+dark*.04);else if(S.bass==='pulse'&&i%4===0)tick(t,.02);
+   next+=sd;step++}
+  if(bend<0)bend=Math.min(0,bend+30);
+  filt.frequency.setTargetAtTime(pSafe?520:18000,AC.currentTime,.25);
+ }
+ return{
+  start(){if(!AC)return;init();if(run)return;run=true;next=AC.currentTime+.1;step=0;timer=setInterval(sched,25)},
+  stop(){run=false;clearInterval(timer)},
+  kiss(){bend=-500;if(run&&on){const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(180,t+.7);g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.001,t+.75);o.connect(g).connect(master);o.start(t);o.stop(t+.8)}},
+  toggle(){on=!on;try{localStorage.setItem('atelierZlinMusic',on?'1':'0')}catch(e){}if(master)master.gain.setTargetAtTime(on?.3:0,AC.currentTime,.05);musBtn()},
+  get on(){return on}};
+})();
+function musBtn(){const b=$('mus');b.textContent=music.on?'♪ Hudba: zap (M)':'♪ Hudba: vyp (M)';b.setAttribute('aria-pressed',music.on)}
+
 /* ---------- stav a HUD ---------- */
 let pSafe=false,healCd=0,state='menu',score=0,shots=0,kisses=0,level=1,combo=0,cool=0,spawnT=0,shake=0,best=0,yaw=0,pitch=0,locked=false,walkT=0,bat=5,swapT=0,nick='',stepT=0;
 const BAT=5,SWAP=2.5;
@@ -328,10 +376,11 @@ function saveScore(){const e={n:nick,s:score,l:level,t:Date.now()},k=keyOf(nick)
  fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:nick,s:score,l:level})}).then(r=>r.ok?r.json():null).then(list=>{if(Array.isArray(list)){shared={srv:Object.fromEntries(list.map((e,i)=>[i,e]))};db=true;board()}}).catch(()=>{})}
 
 function reset(){models.slice().forEach(killModel);score=shots=kisses=combo=0;level=1;cool=0;bat=BAT;swapT=0;healCd=0;pSafe=false;spawnT=1.2;P.position.set(11.6*K,0,7.6*K);yaw=0;pitch=0;dark=darkT=0;applyDark(0);$('marks').innerHTML='';hud()}
-function start(){const n=clean($('nick').value);if(!n){$('nick').classList.add('bad');$('nick').focus();return}$('nick').classList.remove('bad');nick=n;try{localStorage.setItem('atelierZlinNick',nick)}catch(e){}
+function start(){const n=clean($('nick').value);if(n){setTimeout(()=>music.start(),0)}if(!n){$('nick').classList.add('bad');$('nick').focus();return}$('nick').classList.remove('bad');nick=n;try{localStorage.setItem('atelierZlinNick',nick)}catch(e){}
  if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}AC&&AC.resume&&AC.resume();reset();state='play';$('start').hidden=true;$('over').hidden=true;tryLock()}
+$('mus').addEventListener('click',e=>{e.stopPropagation();music.toggle();e.currentTarget.blur()});musBtn();
 $('nickf').addEventListener('submit',e=>{e.preventDefault();start()});$('again').onclick=start;
-function gameOver(){state='over';sfx.die();
+function gameOver(){state='over';sfx.die();music.stop();
  saveScore();hud();
  setTimeout(()=>{$('fs').textContent=score.toLocaleString('cs-CZ');$('fsub').textContent=`${nick}: ${shots} fotek, došel jsi do ${level}. kola.`;$('over').hidden=false;$('again').focus()},900)}
 
@@ -366,7 +415,7 @@ cv.addEventListener('pointerdown',e=>{if(state!=='play'||e.pointerType==='mouse'
 addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.m+=Math.abs(dx)+Math.abs(dy);p.x=e.clientX;p.y=e.clientY;look(dx,dy,.006)});
 addEventListener('pointerup',e=>{const p=ptrs.get(e.pointerId);if(!p)return;ptrs.delete(e.pointerId);if(p.m<10)shoot()});
 addEventListener('pointercancel',e=>ptrs.delete(e.pointerId));
-addEventListener('keydown',e=>{keys[e.code]=1;if(e.target&&e.target.tagName==='INPUT')return;if(e.code==='Space'){e.preventDefault();shoot()}if(e.code==='KeyR')swapBat();if(e.code.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.target&&e.target.tagName==='INPUT')return;if(e.code==='Space'){e.preventDefault();shoot()}if(e.code==='KeyR')swapBat();if(e.code==='KeyM')music.toggle();if(e.code.startsWith('Arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.code]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const J=$('joy'),KN=$('knob');let jid=null;
@@ -421,7 +470,7 @@ function update(dt){heelQ.length=0;
    if(d<3.2&&m.fm.map!==FACE.k){m.fm.map=FACE.k;m.fm.needsUpdate=true}
    if(d<.8&&!pSafe){m.st='kissing';m.timer=.45}}
   else if(m.st==='kissing'){m.timer-=dt;g.rotation.y=ang(g.rotation.y,Math.atan2(dx,dz),.3);m.body.rotation.x=.35*(1-m.timer/.45);
-   if(m.timer<=0){m.body.rotation.x=0;kisses++;combo=0;sfx.kiss();kissMark();shake=.4;$('pink').style.transition='none';$('pink').style.opacity=1;requestAnimationFrame(()=>{$('pink').style.transition='opacity .8s';$('pink').style.opacity=0});
+   if(m.timer<=0){m.body.rotation.x=0;kisses++;combo=0;sfx.kiss();music.kiss();kissMark();shake=.4;$('pink').style.transition='none';$('pink').style.opacity=1;requestAnimationFrame(()=>{$('pink').style.transition='opacity .8s';$('pink').style.opacity=0});
     pop('Mwah!',innerWidth/2,innerHeight*.42,'k');hud();smile(m);m.timer=.4;if(kisses>=MAXK)gameOver()}}
   else if(m.st==='smile'){m.timer-=dt;m.body.position.y=Math.abs(Math.sin(m.t*12))*.1;m.legs.forEach(l=>l.rotation.x*=.8);m.arms[0].rotation.x=-2.6;m.arms[0].rotation.z=-.4;g.rotation.y=ang(g.rotation.y,Math.atan2(dx,dz),.2);
    if(m.timer<=0){m.st='leave';const far=SPAWNS.slice().sort((a,b)=>Math.hypot(b[0]-pp.x,b[1]-pp.z)-Math.hypot(a[0]-pp.x,a[1]-pp.z));m.goal=pick(far.slice(0,5));m.timer=0}}
