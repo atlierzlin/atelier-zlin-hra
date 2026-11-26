@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ateliér Zlín</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&family=Space+Mono:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <style>
 /* VOICE: hravá, drzá, filmová – noční směna fotografa v Ateliéru Zlín
    IDEA: hledáček fotoaparátu uprostřed skutečného sálu ateliéru podle půdorysu (sloupy, prosklené stěny, whitescreen)
@@ -137,6 +137,21 @@ button.go{font-size:clamp(10px,1.7vh,13px);padding:clamp(10px,1.8vh,14px) 18px;m
 #fsub{font:500 clamp(14px,2.2vh,17px) var(--pf);margin:8px auto}
 .score{font-size:clamp(20px,4.5vh,36px)}
 #intro p{font:500 18px var(--pf)}
+
+/* ---------- čitelné písmo pro texty v menu ---------- */
+:root{--mf:"Space Mono",ui-monospace,Menlo,Consolas,monospace}
+.nick input{font:700 clamp(17px,2.9vh,22px) var(--mf)}
+.ctl{font:400 clamp(13px,2vh,15px) var(--mf)}
+.how{font:400 clamp(12px,1.9vh,14px)/1.45 var(--mf)!important;opacity:.85;max-width:52ch!important}
+.board li{font:400 clamp(13px,2vh,16px)/1.2 var(--mf)}
+.board li span{font-weight:700}
+.board li em{font-weight:700;font-variant-numeric:tabular-nums}
+.board li b{font-weight:700}
+.board .note{font:400 clamp(11px,1.7vh,13px) var(--mf)}
+#fsub{font:400 clamp(13px,2vh,16px) var(--mf)}
+.lab{font:700 14px/1.3 var(--mf);text-shadow:1px 1px 0 #000,0 0 6px #000}
+#mus{font:700 12px var(--mf)}
+#intro p{font:700 15px var(--mf)}
 @media (max-width:760px){.sbox{grid-template-columns:1fr;gap:10px;max-width:440px}.how{display:none}}
 @media (max-height:460px){.how{display:none}.board li:nth-child(n+4){display:none}}
 @media (prefers-reduced-motion:reduce){.pop{animation-duration:.6s}#intro p{animation:none}}
